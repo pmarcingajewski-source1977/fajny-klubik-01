@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fajny Klubik">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ff5a36">
+<link rel="manifest" href="manifest.json">
+<title>Dziennik Fajnego Klubiku</title>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="claude:search" content="Dziennik zajęć małego klubu dla dzieci w stylu aplikacji na iPhone. Zaznacza się obecność we wtorki i czwartki, obiady, lekcje angielskiego, rosyjskiego i polskiego oraz koszt wycieczki. Aplikacja sama wylicza miesięczne opłaty dla każdego dziecka. Ma kolorowe logo klubu w nagłówku. Przypomina prosty dziennik obecności i kalkulator opłat.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#111,#f5f5f7);--sub:light-dark(#6e6e73,#98989f);--line:light-dark(#e3e3e8,#2c2c2e);--brand:#ff5a36;--brand2:light-dark(#ffe1d8,#3a1a12);--ok:#34c759;--blue:light-dark(#007aff,#0a84ff);--fill:light-dark(#e9e9ee,#2c2c2e);--head:var(--brand)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{background:var(--head);position:relative;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 20px 18px}
+header small{display:block;font-size:13px;opacity:.85}
+header h1{margin:2px 0 12px;padding-right:96px;min-height:72px;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.month{clear:both;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);border-radius:14px;padding:4px}
+.month b{flex:1;text-align:center;font-size:17px;text-transform:capitalize}
+.month button{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:10px;font-size:24px}
+.month button:active{background:rgba(255,255,255,.2)}
+.sec{margin:22px 16px 0}
+.sec>h2{font-size:13px;font-weight:500;color:var(--sub);margin:0 16px 6px;text-transform:uppercase;letter-spacing:.02em}
+.sec>p{font-size:13px;color:var(--sub);margin:6px 16px 0}
+.list{background:var(--card);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.row:last-child{border-bottom:0}
+button.row:active{background:var(--fill)}
+.row .grow{flex:1}
+.row .t{font-weight:600}
+.row .s{font-size:14px;color:var(--sub)}
+.chev{color:var(--sub);font-size:20px}
+.date{width:46px;height:46px;border-radius:12px;background:var(--brand2);color:var(--brand);display:grid;place-items:center;line-height:1;flex:none}
+.date b{font-size:19px}.date i{font-style:normal;font-size:11px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--sub)}
+.tag.on{background:var(--brand2);color:var(--brand);font-weight:600}
+.sw{appearance:none;width:51px;height:31px;border-radius:99px;background:var(--fill);position:relative;flex:none;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw:checked{background:var(--ok)}.sw:checked::after{transform:translateX(20px)}
+.pill{border:0;border-radius:99px;padding:0 14px;height:34px;background:var(--fill);font-size:15px;flex:none}
+.pill.on{background:var(--ok);color:#fff;font-weight:600}
+.pill:disabled{opacity:.35}
+.pill.free{background:none;color:var(--sub);font-size:13px;padding:0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.chips .pill{height:40px}
+.num{display:flex;align-items:center;gap:6px}
+.num input{width:110px;text-align:right;border:0;background:var(--fill);border-radius:10px;height:40px;padding:0 10px;font-size:17px}
+textarea{width:100%;border:0;background:var(--fill);border-radius:10px;padding:10px;font-family:inherit;font-size:16px;line-height:1.4;color:inherit;resize:vertical}
+.amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.logo{position:absolute;right:16px;top:calc(10px + env(safe-area-inset-top));width:88px;height:88px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.logo img{width:100%;height:100%;display:block}
+.back{display:flex;align-items:center;gap:2px;background:none;border:0;color:#fff;font-size:17px;padding:0;height:44px;margin-left:-6px}
+.back span{font-size:28px;line-height:1}
+.kid{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+.kid .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.kid h3{margin:0;font-size:22px}
+.kid .total{font-size:28px;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums}
+.kid .bar{height:8px;border-radius:99px;background:var(--fill);display:flex;overflow:hidden;margin:10px 0 6px}
+.kid .bar i{display:block;height:100%}
+.kid ul{list-style:none;margin:0;padding:0}
+.kid li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:15px;border-top:1px solid var(--line)}
+.kid li span:first-child{color:var(--sub)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.grand{display:flex;justify-content:space-between;align-items:baseline;background:var(--ink);color:var(--bg);border-radius:14px;padding:16px 18px}
+.grand b{font-size:26px}
+.btn{display:block;width:100%;height:50px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-weight:600;margin-top:12px}
+.note{background:var(--brand2);border-radius:14px;padding:12px 16px;font-size:15px}
+.note b{color:var(--brand)}
+nav{position:fixed;left:0;right:0;bottom:0;background:light-dark(rgba(249,249,249,.92),rgba(22,22,22,.92));backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav div{display:flex;width:100%;max-width:560px}
+nav button{flex:1;background:none;border:0;height:56px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button.on{color:var(--brand);font-weight:600}
+nav svg{width:26px;height:26px}
+.status{font-size:12px;opacity:.85;margin-top:8px}
+.empty{padding:20px 16px;color:var(--sub);text-align:center}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><header><div class="logo"><img src="logo.png" alt="Fajny Klubik"></div><small>Ładowanie…</small><h1>Dziennik Fajnego Klubiku</h1></header></div>
+<nav><div id="nav"></div></nav>
+<script>
+{
+const KIDS=['Szymon','Staś','Tomek','Jeremi','Mania','Janek'];
+const ANG=['Janek','Mania','Tomek','Jeremi'];
+const ROS=['Jeremi','Janek','Tomek'];
+const POL=['Staś','Tomek','Jeremi','Mania','Janek'];
+const freeOb=n=>(P.bezOplatyObiad||[]).includes(n);
+const ABON=['Janek','Szymon','Mania'];
+const DEF={obiad:15,ang:150,ros:100,pol:120,abon:300,mania:300,maniaRos:100,bezOplatyObiad:['Tomek','Jeremi']};
+const COL={abon:'#ff5a36',obiad:'#ff9f0a',ang:'#0a84ff',ros:'#af52de',pol:'#ff2d55',wyc:'#34c759'};
+const MON=['styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const MONG=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+const app=document.getElementById('app'),nav=document.getElementById('nav');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const zl=n=>(Math.round(n*100)/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const r2=n=>Math.round(n*100)/100;
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+let Y=now.getFullYear(),M=now.getMonth(),tab='dziennik',openDay=null,days={},P={...DEF},db=null,ready=false,cloud=false,pendingRender=false;
+
+// ---------- zapis ----------
+function lsLoad(){try{const s=JSON.parse(localStorage.getItem('fk-dziennik')||'{}');days=s.days||{};P={...DEF,...(s.P||{})}}catch(e){}}
+function lsSave(){try{localStorage.setItem('fk-dziennik',JSON.stringify({days,P}))}catch(e){}}
+const dirty=new Set(),chains={},pend={};
+function save(key){
+  lsSave();
+  if(!db)return;
+  if(!ready){dirty.add(key);return}
+  const path=key==='ceny'?'config/ceny':'days/'+key;
+  const data=key==='ceny'?{...P}:{...days[key],k:key};
+  pend[key]=(pend[key]||0)+1;
+  chains[key]=(chains[key]||Promise.resolve()).then(()=>db.doc(path).set(data)).catch(e=>console.warn('zapis',e)).finally(()=>{pend[key]--});
+}
+lsLoad();
+(async()=>{
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){render();return}
+  let got=0;const done=()=>{if(++got<2)return;ready=true;cloud=true;dirty.forEach(save);dirty.clear();render()};
+  const t=setTimeout(()=>{if(!ready)render()},10000);
+  db.collection('days').onSnapshot(snap=>{
+    if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+    const nd={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.k)nd[v.k]=v});
+    dirty.forEach(k=>{if(k!=='ceny'&&days[k])nd[k]=days[k]});
+    Object.keys(pend).forEach(k=>{if(pend[k]>0&&days[k])nd[k]=days[k]});
+    days=nd;lsSave();if(!ready){clearTimeout(t);done()}else soft();
+  },e=>console.warn(e));
+  db.doc('config/ceny').onSnapshot(snap=>{
+    if(snap.exists&&!(pend.ceny>0))P={...DEF,...snap.data()};
+    if(!ready)done();else soft();
+  },e=>{console.warn(e);if(!ready)done()});
+})();
+function soft(){const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type!=='checkbox')){pendingRender=true;return}render()}
+document.addEventListener('focusout',()=>{if(pendingRender){pendingRender=false;setTimeout(render,0)}});
+
+// ---------- dane ----------
+function monthDays(y,m){const out=[];const d=new Date(y,m,1);while(d.getMonth()===m){const w=d.getDay();if(w===2||w===4)out.push(new Date(d));d.setDate(d.getDate()+1)}return out}
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const blank=()=>({obecni:[],obiad:[],bezOb:[],ang:false,ros:false,pol:false,wyc:0,wycOsoby:[],wycLiczba:0,wycNotatka:''});
+const eats=(d,n)=>d.obecni.includes(n)&&!(d.bezOb||[]).includes(n);
+const wycN=d=>Math.max(d.wycLiczba||0,d.wycOsoby.length);
+const get=k=>({...blank(),...(days[k]||{})});
+const shareOf=(t,g,n)=>{const b=Math.floor(t/g.length*100)/100,rest=r2(t-b*g.length),who=g.includes('Tomek')?'Tomek':g[0];return r2(b+(n===who?rest:0))};
+const angShare=()=>r2(P.ang/ANG.length),rosShare=()=>r2(P.ros/ROS.length),polShare=()=>r2(P.pol/POL.length);
+function dayCost(k){
+  const d=get(k),c={};KIDS.forEach(n=>c[n]={obiad:0,ang:0,ros:0,pol:0,wyc:0});
+  KIDS.forEach(n=>{if(eats(d,n)&&!freeOb(n))c[n].obiad=P.obiad});
+  if(d.ang)ANG.forEach(n=>c[n].ang=shareOf(P.ang,ANG,n));
+  if(d.ros)ROS.forEach(n=>c[n].ros=shareOf(P.ros,ROS,n));
+  if(d.pol)POL.forEach(n=>c[n].pol=shareOf(P.pol,POL,n));
+  const ws=d.wycOsoby.filter(n=>c[n]);
+  if(d.wyc>0&&ws.length){const s=r2(d.wyc/wycN(d));ws.forEach(n=>c[n].wyc=s)}
+  return c;
+}
+function monthCalc(y,m){
+  const ks=monthDays(y,m).map(keyOf),res={};let rosN=0;
+  KIDS.forEach(n=>res[n]={abon:0,obiad:0,ang:0,ros:0,pol:0,wyc:0,nPol:0,nObiad:0,nAng:0,nRos:0,nWyc:0,nOb:0});
+  ks.forEach(k=>{const d=get(k),c=dayCost(k);if(d.ros)rosN++;
+    KIDS.forEach(n=>{const r=res[n],x=c[n];r.obiad+=x.obiad;r.ang+=x.ang;r.ros+=x.ros;r.pol+=x.pol;r.wyc+=x.wyc;if(x.pol)r.nPol++;
+      if(x.obiad)r.nObiad++;if(x.ang)r.nAng++;if(x.ros)r.nRos++;if(x.wyc)r.nWyc++;if(d.obecni.includes(n))r.nOb++})});
+  res.Janek.abon=P.abon;res.Szymon.abon=P.abon;
+  res.Mania.abon=P.mania-rosN*P.maniaRos;
+  KIDS.forEach(n=>{const r=res[n];r.total=r2(r.abon+r.obiad+r.ang+r.ros+r.pol+r.wyc)});
+  return {res,rosN,nDays:ks.length};
+}
+
+// ---------- widoki ----------
+function head(sub,title,extra=''){return `<header><div class="logo"><img src="logo.png" alt="Fajny Klubik"></div>${sub}<h1>${title}</h1>${extra}<div class="status">${cloud?'✓ Zapisane w chmurze — widoczne na każdym urządzeniu':'Zapisane na tym urządzeniu'}</div></header>`}
+const monthBar=()=>`<div class="month"><button data-a="prev" aria-label="Poprzedni miesiąc">‹</button><b>${MON[M]} ${Y}</b><button data-a="next" aria-label="Następny miesiąc">›</button></div>`;
+
+function vDziennik(){
+  const list=monthDays(Y,M).map(d=>{
+    const k=keyOf(d),x=get(k),n=x.obecni.length;
+    const tags=[`<span class="tag ${n?'on':''}">${n?n+' dzieci':'brak wpisu'}</span>`];
+    if(n)tags.push(`<span class="tag">obiady ${KIDS.filter(o=>eats(x,o)&&!freeOb(o)).length}</span>`);
+    if(x.ang)tags.push('<span class="tag on">angielski</span>');
+    if(x.ros)tags.push('<span class="tag on">rosyjski</span>');
+    if(x.pol)tags.push('<span class="tag on">polski</span>');
+    if(x.wyc>0)tags.push(`<span class="tag on">wycieczka ${esc(zl(x.wyc/wycN(x)))}/os.</span>`);
+    return `<button class="row" data-day="${k}"><div class="date"><b>${d.getDate()}</b><i>${d.getDay()===2?'WT':'CZW'}</i></div><div class="grow"><div class="t">${d.getDay()===2?'Wtorek':'Czwartek'}, ${d.getDate()} ${MONG[M]}</div><div class="tags">${tags.join('')}</div></div><span class="chev">›</span></button>`}).join('');
+  return head('<small>Wtorki i czwartki</small>','Dziennik Fajnego Klubiku',monthBar())+
+    `<div class="sec"><h2>Dni zajęć</h2><div class="list">${list}</div><p>Stuknij dzień, aby zaznaczyć obecność, obiady, zajęcia i wycieczkę.</p></div>`;
+}
+
+function vDay(k){
+  const d=get(k),dt=new Date(k+'T12:00:00'),c=dayCost(k);
+  const kids=KIDS.map(n=>{const ob=d.obecni.includes(n),hasOb=eats(d,n);
+    const obBtn=freeOb(n)?`<span class="pill free">${ob?'obiad bez opłaty':''}</span>`:`<button class="pill ${ob&&hasOb?'on':''}" data-ob="${n}" ${ob?'':'disabled'} aria-pressed="${ob&&hasOb}">${ob&&!hasOb?'Bez obiadu':'Obiad '+P.obiad+' zł'}</button>`;
+    return `<div class="row"><input type="checkbox" class="sw" data-pr="${n}" ${ob?'checked':''} aria-label="${n} obecny"><div class="grow t">${n}</div>${obBtn}</div>`}).join('');
+  const ws=d.wycOsoby,N=wycN(d),per=d.wyc>0&&N?d.wyc/N:0;
+  const chips=KIDS.map(n=>`<button class="pill ${ws.includes(n)?'on':''}" data-wo="${n}" aria-pressed="${ws.includes(n)}">${n}</button>`).join('');
+  const cost=KIDS.map(n=>{const x=c[n],t=x.obiad+x.ang+x.ros+x.pol+x.wyc,parts=[];
+    if(x.obiad)parts.push('obiad');if(x.ang)parts.push('ang.');if(x.ros)parts.push('ros.');if(x.pol)parts.push('pol.');if(x.wyc)parts.push('wycieczka');
+    return `<div class="row"><div class="grow"><div class="t">${n}</div><div class="s">${parts.join(' · ')||'—'}</div></div><span class="amt">${zl(t)}</span></div>`}).join('');
+  return `<header><button class="back" data-a="back"><span>‹</span> Dziennik</button><h1>${dt.getDay()===2?'Wtorek':'Czwartek'}, ${dt.getDate()} ${MONG[dt.getMonth()]}</h1><div class="status">${d.obecni.length} z ${KIDS.length} dzieci obecnych</div></header>
+  <div class="sec"><h2>Obecność i obiad</h2><div class="list">${kids}</div><p>Obiad ${zl(P.obiad)} za dzień, zaznacza się sam przy obecności. Stuknij „Obiad”, aby odjąć opłatę w tym dniu. ${KIDS.filter(freeOb).join(' i ')||'Nikt'} na stałe bez opłaty (zmiana w Ustawieniach).</p></div>
+  <div class="sec"><h2>Zajęcia</h2><div class="list">
+   <label class="row"><div class="grow"><div class="t">Angielski</div><div class="s">${zl(P.ang)} ÷ 4 = ${zl(angShare())} · ${ANG.join(', ')}</div></div><input type="checkbox" class="sw" data-l="ang" ${d.ang?'checked':''}></label>
+   <label class="row"><div class="grow"><div class="t">Rosyjski</div><div class="s">${zl(P.ros)} ÷ 3 = ${zl(rosShare())} · ${ROS.join(', ')}</div></div><input type="checkbox" class="sw" data-l="ros" ${d.ros?'checked':''}></label>
+   <label class="row"><div class="grow"><div class="t">Polski</div><div class="s">${zl(P.pol)} ÷ 5 = ${zl(polShare())} · ${POL.join(', ')}</div></div><input type="checkbox" class="sw" data-l="pol" ${d.pol?'checked':''}></label>
+  </div></div>
+  <div class="sec"><h2>Wycieczka</h2><div class="list">
+   <div class="row"><div class="grow t">Koszt całej wycieczki</div><div class="num"><input id="wyc" type="number" inputmode="decimal" min="0" step="0.01" value="${d.wyc||''}" placeholder="0"> zł</div></div>
+   <div class="row"><div class="grow"><div class="t">Wszystkich dzieci na wycieczce</div><div class="s">Razem z dziećmi spoza klubiku</div></div><div class="num"><input id="wycl" type="number" inputmode="numeric" min="0" step="1" value="${d.wycLiczba||''}" placeholder="${ws.length}"></div></div>
+   <div class="row"><div class="grow s">Z klubiku pojechali:</div></div>
+   <div class="chips">${chips}</div>
+   <div class="row"><div class="grow t">Od osoby (${N} ${N===1?'dziecko':'dzieci'})</div><span class="amt" style="color:var(--brand);font-size:20px">${zl(per)}</span></div>
+   <div class="row" style="display:block"><div class="t" style="margin-bottom:6px">Notatka</div><textarea id="wycn" rows="3" placeholder="Kto był, dokąd, ile od osoby…">${esc(d.wycNotatka||'')}</textarea>${d.wyc>0?`<div class="s" style="margin-top:6px">${esc(zl(d.wyc))} ÷ ${N} = ${esc(zl(per))} od osoby</div>`:''}</div>
+  </div><p>Kwota dzielona przez liczbę wszystkich dzieci na wycieczce. Opłata doliczana tylko zaznaczonym dzieciom z klubiku.</p></div>
+  <div class="sec"><h2>Koszt dnia</h2><div class="list">${cost}</div></div>`;
+}
+
+function vSum(){
+  const {res,rosN,nDays}=monthCalc(Y,M);let all=0;
+  const cards=KIDS.map(n=>{const r=res[n];all+=r.total;
+    const parts=[['abon','Opłata miesięczna',r.abon,n==='Mania'?`${zl(P.mania)} − ${rosN} × ${zl(P.maniaRos)}`:ABON.includes(n)?'':null],
+      ['obiad','Obiady',r.obiad,freeOb(n)?'bez opłaty':`${r.nObiad} × ${zl(P.obiad)}`],
+      ['ang','Angielski',r.ang,ANG.includes(n)?`${r.nAng} × ${zl(shareOf(P.ang,ANG,n))}`:null],
+      ['ros','Rosyjski',r.ros,ROS.includes(n)?`${r.nRos} × ${zl(shareOf(P.ros,ROS,n))}`:null],
+      ['pol','Polski',r.pol,POL.includes(n)?`${r.nPol} × ${zl(shareOf(P.pol,POL,n))}`:null],
+      ['wyc','Wycieczki',r.wyc,r.nWyc?`${r.nWyc} wyc.`:'']].filter(p=>p[3]!==null&&!(p[0]==='wyc'&&!p[2]));
+    const bar=r.total?parts.filter(p=>p[2]>0).map(p=>`<i style="width:${p[2]/r.total*100}%;background:${COL[p[0]]}"></i>`).join(''):'';
+    return `<div class="kid"><div class="top"><h3>${n}</h3><span class="total">${zl(r.total)}</span></div><div class="s" style="color:var(--sub);font-size:14px">Obecny ${r.nOb} z ${nDays} dni</div><div class="bar">${bar}</div><ul>${parts.map(p=>`<li><span><i class="dot" style="background:${COL[p[0]]}"></i>${p[1]}${p[3]?' · '+p[3]:''}</span><span class="amt">${zl(p[2])}</span></li>`).join('')}</ul></div>`}).join('');
+  return head('<small>Wyliczenie dla każdej osoby</small>','Podsumowanie',monthBar())+
+    `<div class="sec"><div class="grand"><span>Razem za ${MON[M]}</span><b>${zl(all)}</b></div></div>
+    <div class="sec"><h2>Dzieci</h2>${cards}<button class="btn" data-a="copy" id="copy">Kopiuj podsumowanie</button></div>`;
+}
+
+function vSet(){
+  const f=(id,l,s)=>`<div class="row"><div class="grow"><div class="t">${l}</div>${s?`<div class="s">${s}</div>`:''}</div><div class="num"><input type="number" inputmode="decimal" min="0" step="0.01" data-p="${id}" value="${P[id]}"> zł</div></div>`;
+  return head('<small>Ceny i zasady</small>','Ustawienia')+
+  `<div class="sec"><h2>Ceny</h2><div class="list">
+  ${f('obiad','Obiad za dzień','Do odjęcia w danym dniu')}
+  ${f('ang','Angielski za zajęcia','Dzielone na: '+ANG.join(', '))}
+  ${f('ros','Rosyjski za zajęcia','Dzielone na: '+ROS.join(', '))}
+  ${f('pol','Polski za zajęcia','Dzielone na: '+POL.join(', '))}
+  ${f('abon','Opłata miesięczna','Janek, Szymon')}
+  ${f('mania','Opłata miesięczna Mani','Przed odjęciem')}
+  ${f('maniaRos','Odjęcie Mani za każdy rosyjski','')}
+  </div></div>
+  <div class="sec"><h2>Płaci za obiad</h2><div class="list">${KIDS.map(n=>`<label class="row"><div class="grow t">${n}</div><input type="checkbox" class="sw" data-fo="${n}" ${freeOb(n)?'':'checked'}></label>`).join('')}</div><p>Wyłączone = dziecko nigdy nie płaci za obiad.</p></div>
+  ${cloud?'':`<div class="sec"><h2>Kopia zapasowa</h2><div class="list"><div class="row" style="display:block"><div class="s" style="margin-bottom:8px">Dane są zapisane tylko na tym telefonie. Skopiuj kopię i zachowaj ją w Notatkach, a w razie potrzeby wklej poniżej i wczytaj.</div><button class="btn" data-a="bkp" style="margin-top:0">Kopiuj kopię zapasową</button><textarea id="bkin" rows="3" placeholder="Wklej tu kopię zapasową…" style="margin-top:10px"></textarea><button class="btn" data-a="rst">Wczytaj kopię</button><div class="s" id="bkmsg" style="margin-top:6px"></div></div></div></div>`}
+  <div class="sec"><div class="note"><b>Zasady:</b> opłata Mani = ${zl(P.mania)} minus (liczba dni z rosyjskim w miesiącu × ${zl(P.maniaRos)}); wynik na minusie zmniejsza całą kwotę Mani. Brakujący grosz z podziału dolicza się Tomkowi. Cena polskiego (domyślnie ${zl(P.pol)}) do ustawienia powyżej. Angielski, rosyjski i polski dzielone zawsze na stałą grupę, niezależnie od obecności.</div></div>`;
+}
+
+const ICON={dziennik:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+ podsumowanie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ ustawienia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 1.2 14H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 1.2V1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.8 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.8h.2a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+const TABS=[['dziennik','Dziennik'],['podsumowanie','Podsumowanie'],['ustawienia','Ustawienia']];
+
+function render(){
+  const y=openDay?null:scrollY;
+  app.innerHTML=openDay?vDay(openDay):tab==='dziennik'?vDziennik():tab==='podsumowanie'?vSum():vSet();
+  nav.innerHTML=TABS.map(([id,l])=>`<button class="${tab===id?'on':''}" data-tab="${id}">${ICON[id]}${l}</button>`).join('');
+}
+function upd(k,fn){const d=get(k);fn(d);days[k]=d;save(k);render()}
+const tog=(a,n)=>a.includes(n)?a.filter(x=>x!==n):[...a,n];
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab],[data-day],[data-a],[data-ob],[data-wo]');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;openDay=null;location.hash=tab;render();scrollTo(0,0);return}
+  if(b.dataset.day){openDay=b.dataset.day;render();scrollTo(0,0);return}
+  if(b.dataset.ob){upd(openDay,d=>d.bezOb=tog(d.bezOb||[],b.dataset.ob));return}
+  if(b.dataset.wo){upd(openDay,d=>d.wycOsoby=tog(d.wycOsoby,b.dataset.wo));return}
+  const a=b.dataset.a;
+  if(a==='back'){openDay=null;render();return}
+  if(a==='prev'||a==='next'){M+=a==='prev'?-1:1;if(M<0){M=11;Y--}if(M>11){M=0;Y++}render();return}
+  if(a==='bkp'){navigator.clipboard.writeText(JSON.stringify({days,P})).then(()=>{b.textContent='Skopiowano ✓'},()=>{b.textContent='Nie udało się skopiować'});return}
+  if(a==='rst'){const m=document.getElementById('bkmsg');try{const o=JSON.parse(document.getElementById('bkin').value);if(!o||typeof o.days!=='object')throw 0;days=o.days;P={...DEF,...(o.P||{})};lsSave();render();tab='ustawienia';document.getElementById('bkmsg').textContent='Wczytano ✓'}catch(e){m.textContent='To nie jest poprawna kopia.'}return}
+  if(a==='copy'){const {res}=monthCalc(Y,M);const txt=`Dziennik Fajnego Klubiku – ${MON[M]} ${Y}\n`+KIDS.map(n=>`${n}: ${zl(res[n].total)}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>{b.textContent='Skopiowano ✓'},()=>{b.textContent='Nie udało się skopiować'})}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.pr){const n=t.dataset.pr;upd(openDay,d=>{d.bezOb=(d.bezOb||[]).filter(x=>x!==n);d.obecni=t.checked?[...new Set([...d.obecni,n])]:d.obecni.filter(x=>x!==n)});return}
+  if(t.dataset.l){upd(openDay,d=>d[t.dataset.l]=t.checked);return}
+  if(t.id==='wycl'){const v=Math.max(0,parseInt(t.value)||0);upd(openDay,d=>d.wycLiczba=v);return}
+  if(t.id==='wycn'){upd(openDay,d=>d.wycNotatka=t.value.slice(0,2000));return}
+  if(t.id==='wyc'){const v=Math.max(0,parseFloat(t.value.replace(',','.'))||0);upd(openDay,d=>{d.wyc=v;if(v>0&&!d.wycOsoby.length)d.wycOsoby=[...d.obecni]});return}
+  if(t.dataset.fo){const n=t.dataset.fo,l=(P.bezOplatyObiad||[]).filter(x=>x!==n);if(!t.checked)l.push(n);P={...P,bezOplatyObiad:l};save('ceny');render();return}
+  if(t.dataset.p){const v=Math.max(0,parseFloat(t.value.replace(',','.'))||0);P={...P,[t.dataset.p]:v};save('ceny');render()}
+});
+const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h;
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;openDay=null;render()}});
+render();
+}
+</script>
+</body>
+</html>

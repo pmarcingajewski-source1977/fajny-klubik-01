@@ -1,0 +1,21 @@
+{
+ "name": "Dziennik Fajnego Klubiku",
+ "short_name": "Fajny Klubik",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#f2f2f7",
+ "theme_color": "#ff5a36",
+ "lang": "pl",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "logo.png",
+   "sizes": "256x256",
+   "type": "image/png"
+  }
+ ]
+}
